@@ -1,161 +1,315 @@
-import React, { useMemo, useState } from 'react';
-import { ALL_BODIES, BodyId, SUN_BODY } from './data/solarSystem';
-import { OrreryStage, TimingMode } from './components/OrreryStage';
-import { PlanetaryInspector } from './components/PlanetaryInspector';
-import { OrbitalMatrixTable } from './components/OrbitalMatrixTable';
-import { KeplerMechanicsSection } from './components/KeplerMechanicsSection';
+import React, { useState } from 'react';
+import { PLANETS, PlanetData } from './data/solarSystem';
+
+const STARS = [
+  { top: '6%', left: '9%', size: 2 },
+  { top: '13%', left: '24%', size: 1 },
+  { top: '9%', left: '47%', size: 2 },
+  { top: '17%', left: '73%', size: 2 },
+  { top: '7%', left: '89%', size: 1 },
+  { top: '25%', left: '14%', size: 2 },
+  { top: '32%', left: '84%', size: 2 },
+  { top: '43%', left: '7%', size: 1 },
+  { top: '50%', left: '92%', size: 2 },
+  { top: '59%', left: '16%', size: 2 },
+  { top: '65%', left: '87%', size: 1 },
+  { top: '75%', left: '9%', size: 2 },
+  { top: '81%', left: '34%', size: 1 },
+  { top: '86%', left: '67%', size: 2 },
+  { top: '90%', left: '88%', size: 2 },
+  { top: '93%', left: '20%', size: 2 },
+  { top: '37%', left: '30%', size: 1 },
+  { top: '22%', left: '61%', size: 1 },
+  { top: '70%', left: '75%', size: 2 },
+  { top: '83%', left: '51%', size: 1 },
+];
 
 export default function App() {
-  const [selectedId, setSelectedId] = useState<BodyId>('earth');
-  const [isPlaying, setIsPlaying] = useState(true);
-  const [speedScale, setSpeedScale] = useState(1);
-  const [timingMode, setTimingMode] = useState<TimingMode>('harmonic');
-
-  const selectedBody = useMemo(
-    () => ALL_BODIES.find((b) => b.id === selectedId) ?? SUN_BODY,
-    [selectedId]
-  );
-
-  const handleSelectFromTable = (id: BodyId) => {
-    setSelectedId(id);
-    const el = document.getElementById('orrery');
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    }
-  };
+  const [selected, setSelected] = useState<PlanetData>(PLANETS[2]);
+  const [isPaused, setIsPaused] = useState(false);
+  const [speed, setSpeed] = useState(1);
+  const [showOrbits, setShowOrbits] = useState(true);
+  const [resetCount, setResetCount] = useState(0);
 
   return (
-    <div className="min-h-screen bg-[#07090E] text-slate-100">
-      {/* Three-Zone Single-Row Top Bar */}
-      <header className="sticky top-0 z-40 border-b border-slate-800/80 bg-[#07090E]/90 backdrop-blur-md">
-        <div className="mx-auto flex max-w-[1400px] items-center justify-between gap-8 px-4 py-3 sm:px-6 lg:px-8">
-          {/* Zone 1: Brand Wordmark */}
-          <a
-            href="#orrery"
-            className="font-display text-lg font-semibold tracking-tight text-white whitespace-nowrap shrink-0"
-          >
-            Helios Orrery
-          </a>
-
-          {/* Zone 2: Concise Navigation Links */}
-          <nav
-            aria-label="Primary navigation"
-            className="hidden md:flex items-center gap-7 text-sm font-medium text-slate-400"
-          >
-            <a
-              href="#orrery"
-              className="hover:text-white transition-colors whitespace-nowrap shrink-0"
-            >
-              Orrery
-            </a>
-            <a
-              href="#planetary-table"
-              className="hover:text-white transition-colors whitespace-nowrap shrink-0"
-            >
-              Planetary Table
-            </a>
-            <a
-              href="#keplers-laws"
-              className="hover:text-white transition-colors whitespace-nowrap shrink-0"
-            >
-              Kepler’s Laws
-            </a>
-            <a
-              href="#css-mechanics"
-              className="hover:text-white transition-colors whitespace-nowrap shrink-0"
-            >
-              CSS Mechanics
-            </a>
-          </nav>
-
-          {/* Zone 3: Single Primary Action */}
-          <div className="shrink-0">
-            <button
-              type="button"
-              onClick={() => setIsPlaying((p) => !p)}
-              className="rounded-md bg-amber-500 px-4 py-2 text-xs font-semibold text-slate-950 hover:bg-amber-400 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-            >
-              {isPlaying ? 'Pause Orbits' : 'Resume Orbits'}
-            </button>
-          </div>
-        </div>
-      </header>
-
-      {/* Main Content Container */}
-      <main className="mx-auto max-w-[1400px] px-4 py-8 sm:px-6 lg:px-8">
-        {/* Concise Editorial Intro */}
-        <div className="mb-6 flex flex-col gap-2 lg:flex-row lg:items-end lg:justify-between">
+    <div className="min-h-screen bg-[#090b12] text-gray-100 px-4 py-6">
+      <div className="mx-auto max-w-[980px]">
+        <header className="mb-5 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3 border-b border-gray-800 pb-4">
           <div>
-            <h1 className="font-display text-3xl font-semibold tracking-tight text-white sm:text-4xl text-balance">
-              Pure CSS Solar System Orbit
-            </h1>
-            <p className="mt-1.5 max-w-2xl text-sm text-slate-400">
-              Eight planets and Earth’s Moon endlessly orbiting the Sun at distinct Keplerian speeds using compositor-driven CSS{' '}
-              <span className="font-mono text-slate-300">@keyframes</span>.
+            <h1 className="text-2xl font-bold text-white">CSS Solar System</h1>
+            <p className="mt-1 text-sm text-gray-400">
+              Planetary orbits driven by CSS keyframe animations.
             </p>
           </div>
-          <div className="flex items-center gap-2 text-xs text-slate-400 whitespace-nowrap">
-            <span>Click any planet to inspect</span>
-            <span aria-hidden="true">·</span>
-            <span className="font-mono text-slate-300">0.39 – 30.11 AU</span>
+          <nav className="flex gap-5 text-sm text-gray-300">
+            <a href="#solar-stage" className="hover:text-white underline">
+              Orbits
+            </a>
+            <a href="#planet-list" className="hover:text-white underline">
+              Planet Data
+            </a>
+          </nav>
+        </header>
+
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded border border-gray-800 bg-[#111420] px-3 py-2.5">
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setIsPaused(!isPaused)}
+              className="rounded bg-amber-500 px-3 py-1 text-xs font-semibold text-black hover:bg-amber-400 cursor-pointer"
+            >
+              {isPaused ? 'Play' : 'Pause'}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setResetCount((c) => c + 1)}
+              className="rounded border border-gray-700 bg-gray-800 px-3 py-1 text-xs text-gray-200 hover:bg-gray-700 cursor-pointer"
+            >
+              Reset
+            </button>
+
+            <span className="ml-2 text-xs text-gray-400">Speed:</span>
+            {[1, 2].map((val) => (
+              <button
+                key={val}
+                type="button"
+                onClick={() => setSpeed(val)}
+                className={`rounded px-2.5 py-1 text-xs cursor-pointer ${
+                  speed === val
+                    ? 'bg-gray-200 text-black font-semibold'
+                    : 'border border-gray-700 bg-gray-800 text-gray-300 hover:bg-gray-700'
+                }`}
+              >
+                {val}x
+              </button>
+            ))}
+          </div>
+
+          <div className="flex items-center gap-4 text-xs text-gray-300">
+            <label className="flex items-center gap-1.5 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={showOrbits}
+                onChange={(e) => setShowOrbits(e.target.checked)}
+              />
+              <span>Orbit rings</span>
+            </label>
           </div>
         </div>
 
-        {/* Asymmetric Split Simulation Workspace */}
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_360px] lg:items-stretch">
-          <OrreryStage
-            selectedId={selectedId}
-            onSelectBody={setSelectedId}
-            isPlaying={isPlaying}
-            onTogglePlay={() => setIsPlaying((p) => !p)}
-            speedScale={speedScale}
-            onChangeSpeed={setSpeedScale}
-            timingMode={timingMode}
-            onChangeTimingMode={setTimingMode}
-          />
+        <div className="flex flex-col lg:flex-row gap-4 items-start">
+          <div
+            id="solar-stage"
+            key={resetCount}
+            className={`relative w-full lg:w-[620px] h-[580px] sm:h-[620px] rounded border border-gray-800 bg-[#04050a] overflow-hidden shrink-0 ${
+              isPaused ? 'is-paused' : ''
+            }`}
+          >
+            {STARS.map((star, i) => (
+              <div
+                key={i}
+                aria-hidden="true"
+                className="absolute rounded-full bg-white opacity-60 pointer-events-none"
+                style={{
+                  top: star.top,
+                  left: star.left,
+                  width: `${star.size}px`,
+                  height: `${star.size}px`,
+                }}
+              />
+            ))}
 
-          <PlanetaryInspector
-            selectedBody={selectedBody}
-            onSelectBody={setSelectedId}
-            speedScale={speedScale}
-            timingMode={timingMode}
-            isPlaying={isPlaying}
-          />
-        </div>
+            <div
+              title="Sun"
+              className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full z-10"
+              style={{
+                width: '50px',
+                height: '50px',
+                backgroundColor: '#facc15',
+                boxShadow: '0 0 32px 8px rgba(249, 115, 22, 0.7)',
+              }}
+            >
+              <span className="absolute top-full left-1/2 -translate-x-1/2 mt-1 text-[10px] text-amber-200 font-medium">
+                Sun
+              </span>
+            </div>
 
-        {/* Below-the-Fold Scientific Reference Sections */}
-        <OrbitalMatrixTable
-          selectedId={selectedId}
-          onSelectBody={handleSelectFromTable}
-          speedScale={speedScale}
-          timingMode={timingMode}
-        />
+            {showOrbits && (
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full border border-dotted border-gray-700"
+                style={{ width: '274px', height: '274px' }}
+              />
+            )}
 
-        <KeplerMechanicsSection
-          selectedBody={selectedBody}
-          onSelectBody={setSelectedId}
-          speedScale={speedScale}
-          timingMode={timingMode}
-        />
-      </main>
+            {PLANETS.map((planet) => {
+              const duration = Number((planet.durationSec / speed).toFixed(2));
+              const isSelected = selected.id === planet.id;
 
-      {/* Quiet Editorial Footer */}
-      <footer className="border-t border-slate-800/80 bg-[#07090E] py-8">
-        <div className="mx-auto flex max-w-[1400px] flex-col items-start justify-between gap-4 px-4 text-xs text-slate-500 sm:flex-row sm:items-center sm:px-6 lg:px-8">
-          <p>Helios Orrery — Endless planetary orbits rendered with pure CSS keyframes.</p>
-          <div className="flex items-center gap-6">
-            <a href="#orrery" className="hover:text-slate-300 transition-colors">
-              Back to Orrery
-            </a>
-            <a href="#planetary-table" className="hover:text-slate-300 transition-colors">
-              Planetary Table
-            </a>
-            <a href="#css-mechanics" className="hover:text-slate-300 transition-colors">
-              CSS Mechanics
-            </a>
+              return (
+                <div
+                  key={planet.id}
+                  className="orbit-ring"
+                  style={{
+                    width: `${planet.orbitSizePx}px`,
+                    height: `${planet.orbitSizePx}px`,
+                    animationDuration: `${duration}s`,
+                    border: showOrbits
+                      ? isSelected
+                        ? '1px dashed #fbbf24'
+                        : '1px solid rgba(148, 163, 184, 0.22)'
+                      : 'none',
+                  }}
+                >
+                  <button
+                    type="button"
+                    onClick={() => setSelected(planet)}
+                    aria-label={`Select ${planet.name}`}
+                    className="planet-btn pointer-events-auto absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full cursor-pointer focus:outline-none"
+                    style={{
+                      width: `${planet.sizePx}px`,
+                      height: `${planet.sizePx}px`,
+                      backgroundColor: planet.color,
+                      outline: isSelected ? '2px solid #ffffff' : 'none',
+                      outlineOffset: '2px',
+                    }}
+                  >
+                    <span
+                      className={`pointer-events-none absolute top-full left-1/2 -translate-x-1/2 mt-0.5 text-[10px] whitespace-nowrap ${
+                        isSelected ? 'text-amber-300 font-semibold' : 'text-gray-300'
+                      }`}
+                    >
+                      {planet.name}
+                    </span>
+                  </button>
+                </div>
+              );
+            })}
           </div>
+
+          <aside className="w-full flex-1 rounded border border-gray-800 bg-[#111420] p-4">
+            <h2 className="text-lg font-semibold text-white border-b border-gray-800 pb-2">
+              {selected.name}
+            </h2>
+
+            <div className="my-4 flex items-center gap-4 rounded border border-gray-800 bg-[#080a12] p-3">
+              <div
+                className="rounded-full shrink-0"
+                style={{
+                  width: `${Math.max(selected.sizePx * 1.5, 24)}px`,
+                  height: `${Math.max(selected.sizePx * 1.5, 24)}px`,
+                  backgroundColor: selected.color,
+                }}
+              />
+              <div className="text-xs text-gray-300 space-y-1">
+                <div>
+                  <span className="text-gray-400">CSS Orbit Time: </span>
+                  <span className="font-mono text-white">
+                    {Number((selected.durationSec / speed).toFixed(2))}s
+                  </span>
+                </div>
+                <div>
+                  <span className="text-gray-400">Diameter: </span>
+                  <span className="font-mono text-white">{selected.diameter}</span>
+                </div>
+              </div>
+            </div>
+
+            <dl className="space-y-2.5 text-sm">
+              <div className="flex justify-between border-b border-gray-800/70 pb-1.5">
+                <dt className="text-gray-400">Distance from Sun</dt>
+                <dd className="font-mono text-gray-100">{selected.distance}</dd>
+              </div>
+              <div className="flex justify-between border-b border-gray-800/70 pb-1.5">
+                <dt className="text-gray-400">Orbital Period</dt>
+                <dd className="font-mono text-gray-100">{selected.orbitalPeriod}</dd>
+              </div>
+            </dl>
+
+            <p className="mt-3 text-sm leading-relaxed text-gray-300">
+              {selected.description}
+            </p>
+
+            <div className="mt-5 pt-3 border-t border-gray-800">
+              <div className="text-xs text-gray-400 mb-2">Select Planet</div>
+              <div className="flex flex-wrap gap-1.5">
+                {PLANETS.map((planet) => (
+                  <button
+                    key={planet.id}
+                    type="button"
+                    onClick={() => setSelected(planet)}
+                    className={`rounded px-2.5 py-1 text-xs cursor-pointer ${
+                      selected.id === planet.id
+                        ? 'bg-amber-500 text-black font-semibold'
+                        : 'border border-gray-700 bg-gray-800 text-gray-300 hover:bg-gray-700'
+                    }`}
+                  >
+                    {planet.name}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </aside>
         </div>
-      </footer>
+
+        <section id="planet-list" className="mt-8">
+          <h2 className="text-lg font-semibold text-white mb-3">
+            Planetary Orbits
+          </h2>
+
+          <div className="overflow-x-auto rounded border border-gray-800">
+            <table className="w-full border-collapse bg-[#111420] text-sm text-left">
+              <thead>
+                <tr className="border-b border-gray-800 bg-[#0b0d16] text-xs text-gray-400">
+                  <th className="px-3 py-2.5">Planet</th>
+                  <th className="px-3 py-2.5">CSS Cycle</th>
+                  <th className="px-3 py-2.5">Distance</th>
+                  <th className="px-3 py-2.5">Orbital Period</th>
+                  <th className="px-3 py-2.5">Diameter</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-gray-800/70">
+                {PLANETS.map((planet) => (
+                  <tr
+                    key={planet.id}
+                    onClick={() => setSelected(planet)}
+                    className={`cursor-pointer ${
+                      selected.id === planet.id
+                        ? 'bg-gray-800/80 text-white'
+                        : 'hover:bg-gray-800/40 text-gray-300'
+                    }`}
+                  >
+                    <td className="px-3 py-2.5 font-medium whitespace-nowrap">
+                      <span
+                        className="inline-block w-2.5 h-2.5 rounded-full mr-2 align-middle"
+                        style={{ backgroundColor: planet.color }}
+                      />
+                      {planet.name}
+                    </td>
+                    <td className="px-3 py-2.5 font-mono text-xs whitespace-nowrap">
+                      {Number((planet.durationSec / speed).toFixed(2))}s
+                    </td>
+                    <td className="px-3 py-2.5 font-mono text-xs whitespace-nowrap">
+                      {planet.distance}
+                    </td>
+                    <td className="px-3 py-2.5 font-mono text-xs whitespace-nowrap">
+                      {planet.orbitalPeriod}
+                    </td>
+                    <td className="px-3 py-2.5 font-mono text-xs whitespace-nowrap">
+                      {planet.diameter}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <footer className="mt-8 border-t border-gray-800 pt-4 text-xs text-gray-500">
+          CSS Solar System
+        </footer>
+      </div>
     </div>
   );
 }
