@@ -1,0 +1,6 @@
+{
+  "name": "Helios Orrery — CSS Solar System Orbit",
+  "description": "An interactive solar system orrery powered by pure CSS keyframe orbital animations, planetary telemetry, and Keplerian mechanics.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
